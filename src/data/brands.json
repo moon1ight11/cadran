@@ -1,0 +1,22 @@
+[
+    {
+        "id": "casio",
+        "name": "Casio",
+        "svg": "casio.svg"
+    },
+    {
+        "id": "swatch",
+        "name": "Swatch",
+        "svg": "swatch.svg"
+    },
+    {
+        "id": "molnia",
+        "name": "Молния",
+        "svg": "molnia.svg"
+    },
+    {
+        "id": "rolex",
+        "name": "Rolex",
+        "svg": "rolex.svg"
+    }
+]

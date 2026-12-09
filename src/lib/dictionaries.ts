@@ -1,0 +1,25 @@
+import brandsData from "../data/brands.json";
+import countriesData from "../data/countries.json";
+
+export interface Brand {
+    id: string;
+    name: string;
+    svg: string;
+}
+
+export interface Country {
+    id: string;
+    name: string;
+    svg: string;
+}
+
+export const brands: Brand[] = brandsData;
+export const countries: Country[] = countriesData;
+
+export function getBrandById(id: string): Brand | undefined {
+    return brands.find((b) => b.id === id);
+}
+
+export function getCountryById(id: string): Country | undefined {
+    return countries.find((c) => c.id === id);
+}
