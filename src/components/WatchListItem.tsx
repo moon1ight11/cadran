@@ -1,4 +1,5 @@
 import type { Watch } from "../types";
+import Icon from "./Icon";
 import { getBrandById, getCountryById } from "../lib/dictionaries";
 
 interface WatchListItemProps {
@@ -31,7 +32,7 @@ export default function WatchListItem({ watch, index, expanded, onToggleSpecs, o
 
                 <div className="watch-meta">
                     {watch.countryIds.map((id) => getCountryById(id)?.name || id).join(", ")} • {watch.year || "—"} •{" "}
-                    {watch.status === "original" ? "✓ Оригинал" : "✕ Реплика"}
+                    {watch.status === "original" ? "Оригинал" : "Реплика"}
                 </div>
 
                 <button type="button" className="watch-specs" onClick={onToggleSpecs}>
@@ -47,13 +48,13 @@ export default function WatchListItem({ watch, index, expanded, onToggleSpecs, o
 
                 <div className="watch-actions">
                     <button className="btn-icon" onClick={onEdit} title="Редактировать">
-                        ✎
+                        <Icon name="edit" />
                     </button>
                     <button className="btn-icon btn-danger" onClick={onDelete} title="Удалить">
-                        ✕
+                        <Icon name="trash" />
                     </button>
                     <button className="btn-icon" onClick={onPrint} title="Печать">
-                        ⎙
+                        <Icon name="print" />
                     </button>
                 </div>
             </div>

@@ -3,6 +3,7 @@ import { brands, countries } from "../lib/dictionaries";
 import { addWatch, updateWatch } from "../lib/db";
 import { Watch, Spec } from "../types";
 import ImageUploader from "./ImageUploader";
+import Icon from "./Icon";
 import { useToast } from "./Toast";
 
 interface WatchFormProps {
@@ -120,7 +121,9 @@ export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchForm
           <div key={index} style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
             <input type="text" placeholder="Ключ" value={spec.key} onChange={(e) => handleSpecChange(index, "key", e.target.value)} style={{ flex: 1 }} />
             <input type="text" placeholder="Значение" value={spec.value} onChange={(e) => handleSpecChange(index, "value", e.target.value)} style={{ flex: 2 }} />
-            <button type="button" onClick={() => handleRemoveSpec(index)} style={{ padding: "8px 12px" }}>✕</button>
+                        <button type="button" onClick={() => handleRemoveSpec(index)} style={{ padding: "8px 12px" }} aria-label="Удалить характеристику">
+                            <Icon name="close" />
+                        </button>
           </div>
         ))}
         <button type="button" onClick={handleAddSpec} style={{ fontSize: "13px", padding: "6px 12px", marginTop: "4px" }}>+ Добавить</button>

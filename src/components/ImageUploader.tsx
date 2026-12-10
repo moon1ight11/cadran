@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import ImageCropper from "./ImageCropper";
+import Icon from "./Icon";
 
 interface ImageUploaderProps {
     value: string;
@@ -37,23 +38,33 @@ export default function ImageUploader({ value, onChange, aspect = 1 }: ImageUplo
         }
     };
 
+    const pickFile = () => fileInputRef.current?.click();
+
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {value ? (
-                <div style={{ position: "relative", width: "100%", maxWidth: "200px" }}>
-                    <img src={value} alt="preview" style={{ width: "100%", borderRadius: "8px", display: "block", objectFit: "cover" }} />
-                    <button
-                        type="button"
-                        onClick={() => onChange("")}
-                        style={{ position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,0.7)", color: "white", border: "none", borderRadius: "50%", width: 24, height: 24, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
-                    >
-                        ✕
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", maxWidth: "200px" }}>
+                    <div style={{ position: "relative" }}>
+                        <img src={value} alt="preview" style={{ width: "100%", borderRadius: "8px", display: "block", objectFit: "cover" }} />
+                        <button
+                            type="button"
+                            onClick={() => onChange("")}
+                            aria-label="Удалить фото"
+                            title="Удалить фото"
+                            className="image-uploader-remove"
+                        >
+                            <Icon name="close" size={14} />
+                        </button>
+                    </div>
+                    <button type="button" onClick={pickFile} disabled={isLoading} className="image-uploader-replace">
+                        <Icon name="image" size={14} />
+                        {isLoading ? "Загрузка..." : "Заменить фото"}
                     </button>
                 </div>
             ) : (
                 <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={pickFile}
                     disabled={isLoading}
                     style={{ padding: "20px", border: "1px dashed var(--border-color)", background: "transparent", width: "100%", color: "var(--text-muted)" }}
                 >

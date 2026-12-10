@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import WatchForm from "../components/WatchForm";
 import WatchListItem from "../components/WatchListItem";
 import EmptyState from "../components/EmptyState";
+import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { useWatchSearch } from "../hooks/useWatchSearch";
 import { getAllWatches, deleteWatch } from "../lib/db";
@@ -110,7 +111,7 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
 
             {!isLoading && watches.length === 0 && (
                 <EmptyState
-                    icon="⌚"
+                    icon="watch"
                     title="Коллекция пуста"
                     description="Добавьте первые часы — они появятся здесь, а ещё их можно напечатать на карточках для шкатулки."
                     actionLabel="+ Добавить часы"
@@ -120,7 +121,7 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
 
             {!isLoading && watches.length > 0 && filtered.length === 0 && (
                 <EmptyState
-                    icon="🔍"
+                    icon="search"
                     title="Ничего не найдено"
                     description={`По запросу «${query.trim()}» совпадений нет.`}
                     actionLabel="Сбросить поиск"
@@ -147,7 +148,7 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
                 <div className="modal-overlay" onClick={closeModal}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <button className="modal-close" onClick={closeModal} aria-label="Закрыть">
-                            ✕
+                            <Icon name="close" />
                         </button>
                         <WatchForm
                             onSaved={() => {

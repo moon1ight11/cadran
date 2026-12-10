@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import WishlistForm from "../components/WishlistForm";
 import EmptyState from "../components/EmptyState";
+import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { getWishlist, deleteWishlistItem } from "../lib/db";
 import { WishlistItem } from "../types";
@@ -68,7 +69,7 @@ export default function WishlistPage() {
 
             {!isLoading && items.length === 0 && (
                 <EmptyState
-                    icon="🛒"
+                    icon="bookmark"
                     title="Вишлист пуст"
                     description="Сохраняйте часы, которые хотите купить: название, фото, где и за сколько."
                     actionLabel="+ Добавить желание"
@@ -100,10 +101,10 @@ export default function WishlistPage() {
 
                             <div className="watch-actions">
                                 <button className="btn-icon" onClick={() => openEditModal(item)} title="Редактировать">
-                                    ✎
+                                    <Icon name="edit" />
                                 </button>
                                 <button className="btn-icon btn-danger" onClick={() => handleDelete(item.id!)} title="Удалить">
-                                    ✕
+                                    <Icon name="trash" />
                                 </button>
                             </div>
                         </div>
@@ -114,7 +115,9 @@ export default function WishlistPage() {
             {isModalOpen && (
                 <div className="modal-overlay" onClick={closeModal}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                        <button className="modal-close" onClick={closeModal}>✕</button>
+                        <button className="modal-close" onClick={closeModal} aria-label="Закрыть">
+                            <Icon name="close" />
+                        </button>
                         <WishlistForm
                             onSaved={() => { closeModal(); loadItems(); toast("Сохранено", "success"); }}
                             initialItem={editingItem}

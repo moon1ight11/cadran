@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { addWishlistItem, updateWishlistItem } from "../lib/db";
 import { WishlistItem, WishlistPrice } from "../types";
 import ImageUploader from "./ImageUploader";
+import Icon from "./Icon";
 import { useToast } from "./Toast";
 
 export default function WishlistForm({ onSaved, initialItem, onCancel }: any) {
@@ -64,7 +65,9 @@ export default function WishlistForm({ onSaved, initialItem, onCancel }: any) {
                     <div key={i} style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
                         <input type="text" placeholder="Где купить" value={p.where} onChange={(e) => handlePriceChange(i, "where", e.target.value)} style={{ flex: 2 }} />
                         <input type="text" placeholder="Цена" value={p.price} onChange={(e) => handlePriceChange(i, "price", e.target.value)} style={{ flex: 1 }} />
-                        <button type="button" onClick={() => handleRemovePrice(i)} style={{ padding: "8px 12px" }}>✕</button>
+                        <button type="button" onClick={() => handleRemovePrice(i)} style={{ padding: "8px 12px" }} aria-label="Удалить вариант">
+                            <Icon name="close" />
+                        </button>
                     </div>
                 ))}
                 <button type="button" onClick={handleAddPrice} style={{ fontSize: "13px", padding: "6px 12px" }}>+ Добавить вариант</button>

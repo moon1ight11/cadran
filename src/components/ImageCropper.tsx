@@ -51,8 +51,8 @@ export default function ImageCropper({ image, onCropComplete, onCancel, aspect }
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ width: "300px" }} />
                     <div style={{ display: "flex", gap: "12px" }}>
-                        <button onClick={onCancel} style={{ padding: "8px 16px" }}>Отмена</button>
-                        <button onClick={createCroppedImage} className="btn-primary" style={{ padding: "8px 16px" }}>Применить</button>
+                        <button type="button" onClick={onCancel} style={{ padding: "8px 16px" }}>Отмена</button>
+                        <button type="button" onClick={createCroppedImage} className="btn-primary" style={{ padding: "8px 16px" }}>Применить</button>
                     </div>
                 </div>
             </div>
