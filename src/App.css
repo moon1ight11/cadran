@@ -1,13 +1,36 @@
 :root {
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #e0e0e0;
-  background-color: #1e1e1e;
+  /* Палитра: глубокий графит и спокойные акценты */
+  --bg-main: #121212;
+  --bg-surface: #1e1e1e;
+  --bg-surface-hover: #2a2a2a;
+  --border-color: #333333;
+  --border-focus: #555555;
+
+  --text-main: #f0f0f0;
+  --text-muted: #888888;
+
+  --accent-primary: #4a90e2;
+  /* Спокойный синий для действий */
+  --accent-success: #50c878;
+  --accent-danger: #e74c3c;
+
+  /* Шрифты */
+  --font-ui: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-hand: 'Caveat', cursive;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
 }
 
 .app {
@@ -17,54 +40,109 @@
 }
 
 .app-header {
-  padding: 16px 24px;
-  border-bottom: 1px solid #333;
   display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-main);
 }
 
 .app-header h1 {
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0;
 }
 
+/* Стилизация вкладок (сегментированный контрол) */
 .tabs {
   display: flex;
-  gap: 8px;
+  background-color: var(--bg-surface);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
 }
 
 .tabs button {
   background: transparent;
-  border: 1px solid #444;
-  color: #aaa;
-  padding: 6px 16px;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 24px;
   border-radius: 6px;
   cursor: pointer;
+  font-family: var(--font-ui);
   font-size: 14px;
-  transition: all 0.15s;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 .tabs button:hover {
-  border-color: #666;
-  color: #ddd;
+  color: var(--text-main);
 }
 
 .tabs button.active {
-  background: #2a2a2a;
-  border-color: #888;
-  color: #fff;
+  background-color: var(--bg-surface-hover);
+  color: var(--text-main);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .app-main {
   flex: 1;
-  padding: 24px;
+  padding: 32px;
   overflow-y: auto;
 }
 
-.empty-state {
-  color: #666;
-  text-align: center;
-  margin-top: 100px;
+/* Общие стили для кнопок */
+button {
+  font-family: var(--font-ui);
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border-radius: 6px;
+  padding: 8px 16px;
   font-size: 14px;
+  transition: all 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-focus);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Инпуты */
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-primary);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
 }

@@ -1,137 +1,135 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { brands, countries } from "../lib/dictionaries";
-import { addWatch } from "../lib/db";
+import { addWatch, updateWatch } from "../lib/db";
 import { Watch, Spec } from "../types";
+import ImageUploader from "./ImageUploader";
 
 interface WatchFormProps {
-    onSaved: () => void;
+  onSaved: () => void;
+  initialWatch?: Watch;
+  onCancel?: () => void;
 }
 
-export default function WatchForm({ onSaved }: WatchFormProps) {
-    const [brandId, setBrandId] = useState("");
-    const [countryId, setCountryId] = useState("");
-    const [model, setModel] = useState("");
-    const [status, setStatus] = useState<"original" | "replica">("original");
-    const [year, setYear] = useState("");
-    const [specs, setSpecs] = useState<Spec[]>([
+export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchFormProps) {
+  const [brandIds, setBrandIds] = useState<string[]>([]);
+  const [countryIds, setCountryIds] = useState<string[]>([]);
+  const [model, setModel] = useState("");
+  const [status, setStatus] = useState<"original" | "replica">("original");
+  const [year, setYear] = useState("");
+  const [specs, setSpecs] = useState<Spec[]>([]);
+  const [photoBase64, setPhotoBase64] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (initialWatch) {
+      setBrandIds(initialWatch.brandIds || []);
+      setCountryIds(initialWatch.countryIds || []);
+      setModel(initialWatch.model);
+      setStatus(initialWatch.status);
+      setYear(initialWatch.year);
+      setSpecs(initialWatch.specs || []);
+      setPhotoBase64(initialWatch.photoUrl || "");
+    } else {
+      setBrandIds([]);
+      setCountryIds([]);
+      setModel("");
+      setStatus("original");
+      setYear("");
+      setSpecs([
         { key: "Циферблат", value: "", printOrder: 0 },
         { key: "Механизм", value: "", printOrder: 1 },
-    ]);
+      ]);
+      setPhotoBase64("");
+    }
+  }, [initialWatch]);
 
-    const handleAddSpec = () => {
-        setSpecs([...specs, { key: "", value: "", printOrder: specs.length }]);
-    };
+  const handleAddSpec = () => setSpecs([...specs, { key: "", value: "", printOrder: specs.length }]);
+  const handleSpecChange = (index: number, field: "key" | "value", val: string) => {
+    const newSpecs = [...specs];
+    newSpecs[index][field] = val;
+    setSpecs(newSpecs);
+  };
+  const handleRemoveSpec = (index: number) => setSpecs(specs.filter((_, i) => i !== index));
 
-    const handleSpecChange = (index: number, field: "key" | "value", val: string) => {
-        const newSpecs = [...specs];
-        newSpecs[index][field] = val;
-        setSpecs(newSpecs);
-    };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSaving) return; // Защита от двойного клика
 
-    const handleRemoveSpec = (index: number) => {
-        setSpecs(specs.filter((_, i) => i !== index));
-    };
+    if (brandIds.length === 0 || countryIds.length === 0 || !model.trim()) {
+      alert("Заполните бренд, страну и модель");
+      return;
+    }
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!brandId || !countryId || !model.trim()) {
-            alert("Заполните бренд, страну и модель");
-            return;
-        }
+    setIsSaving(true);
+    const watchData: Watch = { brandIds, countryIds, model, status, year, specs, photoUrl: photoBase64 };
 
-        const newWatch: Watch = {
-            brandId,
-            countryId,
-            model,
-            status,
-            year,
-            specs,
-        };
+    try {
+      if (initialWatch?.id) await updateWatch(initialWatch.id, watchData);
+      else await addWatch(watchData);
+      onSaved();
+    } catch (err) {
+      alert("Ошибка при сохранении: " + err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
-        try {
-            await addWatch(newWatch);
-            alert("Часы успешно добавлены!");
-            setBrandId("");
-            setCountryId("");
-            setModel("");
-            setStatus("original");
-            setYear("");
-            setSpecs([
-                { key: "Циферблат", value: "", printOrder: 0 },
-                { key: "Механизм", value: "", printOrder: 1 },
-            ]);
-            onSaved();
-        } catch (err) {
-            console.error(err);
-            alert("Ошибка при сохранении: " + err);
-        }
-    };
+  return (
+    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", fontSize: "20px", marginBottom: "8px" }}>
+        {initialWatch ? "Редактировать часы" : "Новые часы"}
+      </h2>
 
-    return (
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "500px" }}>
-            <h2>Добавить часы в коллекцию</h2>
+      <div>
+        <div style={{ fontWeight: "500", marginBottom: "8px", fontSize: "14px" }}>Фото:</div>
+        <ImageUploader value={photoBase64} onChange={setPhotoBase64} aspect={4 / 3} />
+      </div>
 
-            <label>
-                Бренд:
-                <select value={brandId} onChange={(e) => setBrandId(e.target.value)} required>
-                    <option value="">Выберите бренд</option>
-                    {brands.map((b) => (
-                        <option key={b.id} value={b.id}>{b.name}</option>
-                    ))}
-                </select>
-            </label>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+        <label>
+          Бренд (Ctrl+клик):
+          <select multiple value={brandIds} onChange={(e) => setBrandIds(Array.from(e.target.selectedOptions, o => o.value))} required style={{ height: "80px" }}>
+            {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </label>
+        <label>
+          Страна (Ctrl+клик):
+          <select multiple value={countryIds} onChange={(e) => setCountryIds(Array.from(e.target.selectedOptions, o => o.value))} required style={{ height: "80px" }}>
+            {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
+      </div>
 
-            <label>
-                Страна:
-                <select value={countryId} onChange={(e) => setCountryId(e.target.value)} required>
-                    <option value="">Выберите страну</option>
-                    {countries.map((c) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                </select>
-            </label>
+      <label>Модель: <input type="text" value={model} onChange={(e) => setModel(e.target.value)} required /></label>
 
-            <label>
-                Модель:
-                <input type="text" value={model} onChange={(e) => setModel(e.target.value)} required />
-            </label>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+        <label>Статус:
+          <select value={status} onChange={(e) => setStatus(e.target.value as "original" | "replica")}>
+            <option value="original">Оригинал</option>
+            <option value="replica">Реплика</option>
+          </select>
+        </label>
+        <label>Год: <input type="text" value={year} onChange={(e) => setYear(e.target.value)} /></label>
+      </div>
 
-            <label>
-                Статус:
-                <select value={status} onChange={(e) => setStatus(e.target.value as "original" | "replica")}>
-                    <option value="original">Оригинал</option>
-                    <option value="replica">Реплика</option>
-                </select>
-            </label>
+      <div>
+        <div style={{ fontWeight: "500", marginBottom: "8px", fontSize: "14px", color: "var(--text-muted)" }}>Характеристики</div>
+        {specs.map((spec, index) => (
+          <div key={index} style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
+            <input type="text" placeholder="Ключ" value={spec.key} onChange={(e) => handleSpecChange(index, "key", e.target.value)} style={{ flex: 1 }} />
+            <input type="text" placeholder="Значение" value={spec.value} onChange={(e) => handleSpecChange(index, "value", e.target.value)} style={{ flex: 2 }} />
+            <button type="button" onClick={() => handleRemoveSpec(index)} style={{ padding: "8px 12px" }}>✕</button>
+          </div>
+        ))}
+        <button type="button" onClick={handleAddSpec} style={{ fontSize: "13px", padding: "6px 12px", marginTop: "4px" }}>+ Добавить</button>
+      </div>
 
-            <label>
-                Год:
-                <input type="text" value={year} onChange={(e) => setYear(e.target.value)} placeholder="например, 1980" />
-            </label>
-
-            <div>
-                <h3>Характеристики</h3>
-                {specs.map((spec, index) => (
-                    <div key={index} style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
-                        <input
-                            type="text"
-                            placeholder="Ключ (например, Циферблат)"
-                            value={spec.key}
-                            onChange={(e) => handleSpecChange(index, "key", e.target.value)}
-                        />
-                        <input
-                            type="text"
-                            placeholder="Значение (например, аналоговый)"
-                            value={spec.value}
-                            onChange={(e) => handleSpecChange(index, "value", e.target.value)}
-                        />
-                        <button type="button" onClick={() => handleRemoveSpec(index)}>Удалить</button>
-                    </div>
-                ))}
-                <button type="button" onClick={handleAddSpec}>+ Добавить характеристику</button>
-            </div>
-
-            <button type="submit" style={{ marginTop: "12px", padding: "8px" }}>Сохранить в коллекцию</button>
-        </form>
-    );
+      <div style={{ display: "flex", gap: "12px", marginTop: "16px" }}>
+        <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={isSaving}>
+          {isSaving ? "Сохранение..." : initialWatch ? "Сохранить" : "Добавить"}
+        </button>
+        {onCancel && <button type="button" onClick={onCancel} style={{ flex: 1 }}>Отмена</button>}
+      </div>
+    </form>
+  );
 }
