@@ -1,0 +1,189 @@
+.collection-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.collection-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.collection-header h2 {
+    font-size: 22px;
+}
+
+.collection-hint {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.collection-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-input {
+    max-width: 460px;
+}
+
+.watches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.watch-item-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease;
+    animation: card-in 0.28s ease both;
+}
+
+.watch-item-card:hover {
+    border-color: var(--border-strong);
+}
+
+@keyframes card-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Скелетон: мягкая пульсация вместо бегущего градиента */
+.skeleton-card {
+    height: 330px;
+    border-style: dashed;
+    background-color: var(--bg-surface);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 0.9;
+    }
+}
+
+.watch-image-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    background-color: var(--bg-inset);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.watch-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-photo {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+}
+
+.watch-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 14px 16px 12px;
+}
+
+.watch-title {
+    margin-bottom: 4px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-main);
+}
+
+.watch-meta {
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Список характеристик: теперь это кнопка «раскрыть ещё» */
+.watch-specs {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    align-items: stretch;
+    margin-bottom: 14px;
+    padding: 0;
+    text-align: left;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+}
+
+.watch-specs:hover:not(:disabled) {
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+}
+
+.watch-spec strong {
+    font-weight: 600;
+    color: var(--text-faint);
+}
+
+.more-specs {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--accent-primary);
+}
+
+.watch-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-icon {
+    flex: 1;
+    padding: 6px;
+    font-size: 14px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-muted);
+}
+
+.btn-icon:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
+    border-color: transparent;
+    color: var(--text-main);
+}
+
+.btn-danger:hover:not(:disabled) {
+    color: var(--accent-danger);
+}

@@ -56,7 +56,7 @@ export default function PresetManager({ selectedPreset, onSelect }: PresetManage
     };
 
     return (
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", padding: "12px", border: "1px solid #333", borderRadius: "8px", backgroundColor: "#222" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", padding: "12px", border: "1px solid var(--border-color)", borderRadius: "var(--radius-sm)", backgroundColor: "var(--bg-surface)" }}>
             <div>
                 <label style={{ marginRight: "8px", fontSize: "14px" }}>Размер карточки:</label>
                 <select

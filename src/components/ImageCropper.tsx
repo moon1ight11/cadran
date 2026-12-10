@@ -35,7 +35,7 @@ export default function ImageCropper({ image, onCropComplete, onCancel, aspect }
 
     return (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "#000", zIndex: 2000, display: "flex", flexDirection: "column" }}>
-            <div style={{ position: "relative", flex: 1 }}>
+            <div style={{ position: "relative", flex: 1, background: "var(--bg-inset)" }}>
                 <Cropper
                     image={image}
                     crop={crop}
@@ -46,7 +46,7 @@ export default function ImageCropper({ image, onCropComplete, onCancel, aspect }
                     onZoomChange={onZoomChange}
                 />
             </div>
-            <div style={{ padding: "20px", background: "#1e1e1e", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <div style={{ padding: "20px", background: "var(--bg-surface)", display: "flex", flexDirection: "column", gap: "12px" }}>
                 {error && <div style={{ color: "var(--accent-danger)", fontSize: "13px" }}>{error}</div>}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} style={{ width: "300px" }} />

@@ -11,8 +11,6 @@ export interface Watch {
 }
 
 export interface Spec {
-    id?: number;
-    watchId?: number;
     key: string;
     value: string;
     printOrder: number;

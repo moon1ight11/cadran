@@ -1,36 +1,35 @@
-import { Watch, CardPreset } from "../types";
-import { getBrandById, getCountryById, brandLogoUrl, countryFlagUrl } from "./dictionaries";
+import type { Watch, CardPreset } from "../../types";
+import { getBrandById, getCountryById, brandLogoUrl, countryFlagUrl } from "../dictionaries";
+import { PAGE, layoutFor } from "./layout";
+import type { PrintSettings } from "./settings";
 
-export interface PrintSettings {
-    perSheet: number;
-    gapMm: number;
-}
-
-const STORAGE_KEY = "cadran.print-settings";
-
-export const PRINT_OPTIONS = [4, 6, 9] as const;
-
-const DEFAULTS: PrintSettings = { perSheet: 6, gapMm: 4 };
-
-const PAGE = { width: 210, height: 297, margin: 8 };
-
-export function loadPrintSettings(): PrintSettings {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULTS;
-        const parsed = JSON.parse(raw);
-        return {
-            perSheet: PRINT_OPTIONS.includes(parsed.perSheet) ? parsed.perSheet : DEFAULTS.perSheet,
-            gapMm: typeof parsed.gapMm === "number" && parsed.gapMm > 0 ? parsed.gapMm : DEFAULTS.gapMm,
-        };
-    } catch {
-        return DEFAULTS;
-    }
-}
-
-export function savePrintSettings(settings: PrintSettings) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-}
+const FONT_FACES = `
+  @font-face {
+    font-family: 'Excalifont';
+    src: url('/fonts/Excalifont-Regular.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0-A3, U+A5-A6, U+A8-AB, U+AD-B1, U+B4, U+B6-B8, U+BA-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020, U+2022, U+2024-2026, U+20AC, U+2122, U+2212;
+  }
+  @font-face {
+    font-family: 'Excalifont';
+    src: url('/fonts/Excalifont-Latin-Ext.woff2') format('woff2');
+    unicode-range: U+100-130, U+132-137, U+139-149, U+14C-151, U+154-17E, U+1E80-1E85, U+1EF2-1EF3;
+  }
+  @font-face {
+    font-family: 'Excalifont';
+    src: url('/fonts/Excalifont-Cyrillic.woff2') format('woff2');
+    unicode-range: U+400-45F, U+490-491, U+2116;
+  }
+  @font-face {
+    font-family: 'Caveat';
+    src: url('/fonts/Caveat-Latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+  }
+  @font-face {
+    font-family: 'Caveat';
+    src: url('/fonts/Caveat-Cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+`;
 
 function escapeHtml(value: string | number | null | undefined): string {
     return String(value ?? "")
@@ -39,32 +38,6 @@ function escapeHtml(value: string | number | null | undefined): string {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-}
-
-// Столбцов подбираем по пропорциям карточки, но не больше, чем влезает в лист
-function layoutFor(perSheet: number, cardWidthMm: number, cardHeightMm: number, gapMm: number) {
-    const usableWidth = PAGE.width - PAGE.margin * 2;
-    const usableHeight = PAGE.height - PAGE.margin * 2;
-
-    const maxColumns = Math.max(1, Math.floor((usableWidth + gapMm) / (cardWidthMm + gapMm)));
-    const maxRows = Math.max(1, Math.floor((usableHeight + gapMm) / (cardHeightMm + gapMm)));
-
-    let best: { columns: number; rows: number } | null = null;
-
-    for (let columns = 1; columns <= maxColumns; columns++) {
-        const rows = Math.ceil(perSheet / columns);
-        if (rows > maxRows) continue;
-
-        const waste = columns * rows - perSheet;
-        // Минимум пустых мест, при равенстве — меньше колонок (карточки вертикальные)
-        if (!best || waste < best.columns * best.rows - perSheet) {
-            best = { columns, rows };
-        }
-    }
-
-    if (!best) best = { columns: maxColumns, rows: maxRows };
-
-    return { ...best, perSheet: Math.min(perSheet, best.columns * best.rows) };
 }
 
 function renderCard(watch: Watch, cardWidthMm: number, cardHeightMm: number): string {
@@ -132,32 +105,7 @@ export function buildPrintHtml(watches: Watch[], preset: CardPreset, settings: P
         <head>
           <meta charset="utf-8">
           <style>
-            @font-face {
-              font-family: 'Excalifont';
-              src: url('/fonts/Excalifont-Regular.woff2') format('woff2');
-              unicode-range: U+20-7E, U+A0-A3, U+A5-A6, U+A8-AB, U+AD-B1, U+B4, U+B6-B8, U+BA-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2020, U+2022, U+2024-2026, U+20AC, U+2122, U+2212;
-            }
-            @font-face {
-              font-family: 'Excalifont';
-              src: url('/fonts/Excalifont-Latin-Ext.woff2') format('woff2');
-              unicode-range: U+100-130, U+132-137, U+139-149, U+14C-151, U+154-17E, U+1E80-1E85, U+1EF2-1EF3;
-            }
-            @font-face {
-              font-family: 'Excalifont';
-              src: url('/fonts/Excalifont-Cyrillic.woff2') format('woff2');
-              unicode-range: U+400-45F, U+490-491, U+2116;
-            }
-            @font-face {
-              font-family: 'Caveat';
-              src: url('/fonts/Caveat-Latin.woff2') format('woff2');
-              unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
-            }
-            @font-face {
-              font-family: 'Caveat';
-              src: url('/fonts/Caveat-Cyrillic.woff2') format('woff2');
-              unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-            }
-
+            ${FONT_FACES}
             @page { size: A4 portrait; margin: 0; }
 
             html, body {
@@ -233,40 +181,4 @@ export function buildPrintHtml(watches: Watch[], preset: CardPreset, settings: P
         </body>
       </html>
     `;
-}
-
-function openPrintWindow(html: string) {
-    const iframe = document.createElement("iframe");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "1px";
-    iframe.style.height = "1px";
-    iframe.style.opacity = "0";
-    iframe.style.border = "0";
-    document.body.appendChild(iframe);
-
-    const cleanup = () => {
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-    };
-
-    const doc = iframe.contentWindow?.document;
-    if (!doc) {
-        cleanup();
-        throw new Error("Не удалось открыть окно печати");
-    }
-
-    doc.open();
-    doc.write(html);
-    doc.close();
-
-    iframe.contentWindow!.onafterprint = () => setTimeout(cleanup, 300);
-    // Страховка, если браузер не пришлёт afterprint
-    setTimeout(cleanup, 60000);
-}
-
-export function printCards(watches: Watch[], preset: CardPreset, settings: PrintSettings = loadPrintSettings()) {
-    if (watches.length === 0) return;
-    openPrintWindow(buildPrintHtml(watches, preset, settings));
 }

@@ -4,7 +4,6 @@ import EmptyState from "../components/EmptyState";
 import { useToast } from "../components/Toast";
 import { getWishlist, deleteWishlistItem } from "../lib/db";
 import { WishlistItem } from "../types";
-import "./WishlistPage.css"; // <-- импорт стилей
 
 export default function WishlistPage() {
     const [items, setItems] = useState<WishlistItem[]>([]);

@@ -1,48 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Cadran">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e1e1e"/>
-      <stop offset="1" stop-color="#121212"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6aa9ea"/>
-      <stop offset="1" stop-color="#4a90e2"/>
-    </linearGradient>
-    <radialGradient id="glass" cx="0.35" cy="0.3" r="0.85">
-      <stop offset="0" stop-color="#2a2a2a"/>
-      <stop offset="1" stop-color="#171717"/>
-    </radialGradient>
-  </defs>
+  <title>Cadran</title>
 
-  <rect x="32" y="32" width="960" height="960" rx="212" fill="url(#bg)"/>
-  <rect x="32" y="32" width="960" height="960" rx="212" fill="none" stroke="#333333" stroke-width="8"/>
+  <!-- корпус иконки -->
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#1b1a18" stroke="#373430" stroke-width="6"/>
 
-  <circle cx="512" cy="512" r="332" fill="url(#glass)" stroke="url(#rim)" stroke-width="36"/>
+  <!-- заводная головка -->
+  <rect x="852" y="490" width="48" height="44" rx="10" fill="#2b2927" stroke="#4a4640" stroke-width="6"/>
 
-  <g stroke="#8a8a8a" stroke-linecap="round">
-    <g stroke-width="18">
-      <line x1="512" y1="238" x2="512" y2="300"/>
-      <line x1="512" y1="724" x2="512" y2="786"/>
-      <line x1="238" y1="512" x2="300" y2="512"/>
-      <line x1="724" y1="512" x2="786" y2="512"/>
-    </g>
-    <g stroke-width="10" stroke="#5f5f5f">
-      <line x1="649" y1="274" x2="627" y2="331"/>
-      <line x1="750" y1="375" x2="693" y2="397"/>
-      <line x1="750" y1="649" x2="693" y2="627"/>
-      <line x1="649" y1="750" x2="627" y2="693"/>
-      <line x1="375" y1="750" x2="397" y2="693"/>
-      <line x1="274" y1="649" x2="331" y2="627"/>
-      <line x1="274" y1="375" x2="331" y2="397"/>
-      <line x1="375" y1="274" x2="397" y2="331"/>
-    </g>
+  <!-- корпус часов -->
+  <circle cx="512" cy="512" r="348" fill="#24221f" stroke="#3a3733" stroke-width="8"/>
+
+  <!-- безель с насечкой -->
+  <circle cx="512" cy="512" r="330" fill="#2b2926" stroke="#4a4640" stroke-width="6"/>
+  <g stroke="#413d38" stroke-width="7" stroke-linecap="butt">
+    <line x1="512" y1="186" x2="512" y2="164"/>
+    <line x1="512" y1="860" x2="512" y2="838"/>
+    <line x1="186" y1="512" x2="164" y2="512"/>
+    <line x1="860" y1="512" x2="838" y2="512"/>
+    <line x1="748" y1="276" x2="732" y2="260"/>
+    <line x1="764" y1="748" x2="748" y2="764"/>
+    <line x1="276" y1="748" x2="260" y2="764"/>
+    <line x1="260" y1="276" x2="276" y2="260"/>
   </g>
 
-  <g stroke-linecap="round">
-    <line x1="512" y1="512" x2="512" y2="352" stroke="#f0f0f0" stroke-width="30"/>
-    <line x1="512" y1="512" x2="646" y2="600" stroke="#4a90e2" stroke-width="22"/>
+  <!-- циферблат -->
+  <circle cx="512" cy="512" r="300" fill="#0d0d0c"/>
+  <circle cx="512" cy="512" r="296" fill="none" stroke="#1d1c1a" stroke-width="3"/>
+
+  <!-- индексы: треугольник на 12, палочки на 3/6/9, точки на остальных -->
+  <polygon points="512,232 484,286 540,286" fill="#e6dfcd" stroke="#8b8478" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="706" y="470" width="26" height="84" rx="4" fill="#e6dfcd" stroke="#8b8478" stroke-width="5"/>
+  <rect x="292" y="470" width="26" height="84" rx="4" fill="#e6dfcd" stroke="#8b8478" stroke-width="5"/>
+  <rect x="499" y="700" width="26" height="84" rx="4" fill="#e6dfcd" stroke="#8b8478" stroke-width="5"/>
+  <g fill="#e6dfcd" stroke="#8b8478" stroke-width="5">
+    <circle cx="654" cy="273" r="13"/>
+    <circle cx="751" cy="370" r="13"/>
+    <circle cx="751" cy="654" r="13"/>
+    <circle cx="654" cy="751" r="13"/>
+    <circle cx="370" cy="751" r="13"/>
+    <circle cx="273" cy="654" r="13"/>
+    <circle cx="273" cy="370" r="13"/>
+    <circle cx="370" cy="273" r="13"/>
   </g>
 
-  <circle cx="512" cy="512" r="26" fill="#f0f0f0"/>
-  <circle cx="512" cy="512" r="12" fill="#4a90e2"/>
+  <!-- стрелки 10:10 и секундная -->
+  <line x1="512" y1="512" x2="392" y2="442" stroke="#ece5d5" stroke-width="26" stroke-linecap="round"/>
+  <line x1="512" y1="512" x2="700" y2="404" stroke="#ece5d5" stroke-width="20" stroke-linecap="round"/>
+  <line x1="512" y1="512" x2="404" y2="712" stroke="#c08a4a" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="404" cy="712" r="11" fill="#b5615a"/>
+
+  <circle cx="512" cy="512" r="22" fill="#c08a4a"/>
+  <circle cx="512" cy="512" r="9" fill="#0d0d0c"/>
 </svg>

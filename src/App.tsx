@@ -4,7 +4,7 @@ import WishlistPage from "./pages/WishlistPage";
 import SettingsPage from "./pages/SettingsPage";
 import { ToastProvider } from "./components/Toast";
 import { CardPreset } from "./types";
-import "./App.css";
+import "./styles/index.css";
 
 function App() {
   const [tab, setTab] = useState<"collection" | "wishlist" | "settings">("collection");

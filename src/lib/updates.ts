@@ -14,7 +14,7 @@ export interface ReleaseInfo {
     notes: string;
 }
 
-export function normalizeVersion(value: string): string {
+function normalizeVersion(value: string): string {
     return value.trim().replace(/^v/i, "");
 }
 
@@ -27,7 +27,7 @@ function versionParts(value: string): number[] {
         });
 }
 
-export function compareVersions(left: string, right: string): number {
+function compareVersions(left: string, right: string): number {
     const a = versionParts(left);
     const b = versionParts(right);
     const length = Math.max(a.length, b.length);

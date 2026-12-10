@@ -59,7 +59,29 @@ SQLite-база `cadran.db` в каталоге приложения:
 | Флаги стран | `public/flags/<id>.svg` | SVG, `id` — из `src/data/countries.json` |
 | Шрифты | `public/fonts/` | WOFF2 |
 
-Чтобы добавить бренд или страну: положите SVG с нужным именем и добавьте запись `{ "id", "name", "svg" }` в `src/data/brands.json` / `src/data/countries.json`. Отсутствующая картинка просто не отображается.
+Отсутствующая картинка просто не отображается — приложение работает и без неё.
+
+### Логотипы брендов (`public/brands/`)
+
+```
+casio.svg  swatch.svg  rolex.svg   seiko.svg  citizen.svg
+orient.svg tissot.svg  omega.svg   molnia.svg raketa.svg  vostok.svg
+```
+
+Источник: Wikimedia Commons (`https://commons.wikimedia.org/wiki/Special:FilePath/<Имя файла>.svg`),
+пропорции произвольные — внутри карточки логотип вписывается в рамку.
+
+### Флаги стран (`public/flags/`)
+
+```
+jp.svg  ch.svg  ru.svg  su.svg  de.svg  fr.svg  us.svg  gb.svg  cn.svg  hk.svg
+```
+
+Источник: [lipis/flag-icons](https://github.com/lipis/flag-icons) (`flags/4x3/<id>.svg`), кроме
+`su.svg` (СССР) — его берём с Wikimedia Commons (`Flag of the Soviet Union.svg`).
+
+Чтобы добавить бренд или страну: положите SVG с нужным именем и добавьте запись
+`{ "id", "name", "svg" }` в `src/data/brands.json` / `src/data/countries.json`.
 
 ### Иконки приложения
 
@@ -68,6 +90,15 @@ SQLite-база `cadran.db` в каталоге приложения:
 ```bash
 npm run icons   # SVG → 1024 PNG → tauri icon (png/ico/icns)
 ```
+
+## CI/CD
+
+| Workflow | Триггер | Что делает |
+|---|---|---|
+| `.github/workflows/ci.yml` | push и PR в `master` | `npm ci`, `npm run build` (tsc + vite), `cargo check` |
+| `.github/workflows/release.yml` | тег `v*` | проверяет совпадение версии с тегом, собирает бандл, публикует GitHub Release с заметками из `CHANGELOG.md` |
+
+Релиз выпускается тегом — подробности в [docs/RELEASING.md](./docs/RELEASING.md).
 
 ## Лицензии ассетов
 
@@ -88,4 +119,4 @@ src-tauri/      Rust-часть, конфиг и иконки
 public/         бренды, флаги, шрифты, логотип
 ```
 
-Идея и требования — в [idea.md](./idea.md).
+История изменений — [CHANGELOG.md](./CHANGELOG.md), процесс релиза — [docs/RELEASING.md](./docs/RELEASING.md).
