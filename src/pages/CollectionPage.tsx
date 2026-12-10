@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import WatchForm from "../components/WatchForm";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 import { getAllWatches, deleteWatch } from "../lib/db";
 import { getBrandById, getCountryById } from "../lib/dictionaries";
 import { Watch, CardPreset } from "../types";
+import { printCards } from "../lib/print";
 import "./CollectionPage.css"; // <-- импорт стилей
 
 interface CollectionPageProps {
@@ -14,6 +17,9 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
   const [editingWatch, setEditingWatch] = useState<Watch | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const toast = useToast();
 
   const loadWatches = async () => {
     try {
@@ -21,6 +27,9 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
       setWatches(data);
     } catch (err) {
       console.error("Ошибка при загрузке:", err);
+      toast("Не удалось загрузить коллекцию", "error");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -28,10 +37,30 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
     loadWatches();
   }, []);
 
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return watches;
+
+    return watches.filter((w) => {
+      const haystack = [
+        w.model,
+        w.year,
+        ...w.brandIds.map((id) => getBrandById(id)?.name ?? id),
+        ...w.countryIds.map((id) => getCountryById(id)?.name ?? id),
+        ...w.specs.flatMap((s) => [s.key, s.value]),
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(needle);
+    });
+  }, [watches, query]);
+
   const handleDelete = async (id: number) => {
     if (confirm("Вы уверены, что хотите удалить эти часы?")) {
       await deleteWatch(id);
-      loadWatches();
+      await loadWatches();
+      toast("Часы удалены", "success");
     }
   };
 
@@ -55,112 +84,67 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
       alert("Выберите размер карточки в Настройках!");
       return;
     }
-
-    const { widthMm, heightMm } = selectedPreset;
-
-    // Генерируем HTML для всех карточек
-    const cardsHtml = watchesToPrint.map(watch => {
-      const brand = getBrandById(watch.brandIds);
-      const country = getCountryById(watch.countryId);
-
-      return `
-        <div class="card" style="width: ${widthMm}mm; height: ${heightMm}mm;">
-          <div class="header">
-            <div class="brand">${brand ? `<img src="/brands/${brand.svg}" />` : ''}</div>
-            <div class="flag">${country ? `<img src="/flags/${country.svg}" />` : ''}</div>
-          </div>
-          <div class="model">${watch.model}</div>
-          <div class="status">${watch.status === "original" ? "✓ Original" : "✕ Replica"}</div>
-          <div class="year">${watch.year}</div>
-          <div class="specs">${watch.specs.map(s => `<div class="spec"><span class="spec-key">${s.key}:</span> ${s.value}</div>`).join('')}</div>
-        </div>
-      `;
-    }).join('');
-
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            /* Используем надежный рукописный шрифт (если Excalifont нет, будет Caveat) */
-            @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap');
-            
-            /* Настройка листа А4 */
-            @page { size: A4 portrait; margin: 10mm; }
-            body { 
-              margin: 0; padding: 0; 
-              -webkit-print-color-adjust: exact; print-color-adjust: exact;
-              font-family: 'Caveat', cursive; 
-            }
-            
-            /* Сетка для раскладки карточек */
-            .grid {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 4mm; /* Отступы между карточками */
-              align-content: flex-start;
-            }
-
-            .card {
-              box-sizing: border-box;
-              border: 2px solid #000; border-radius: 12px; padding: 4mm;
-              display: flex; flex-direction: column;
-              overflow: hidden; background: #fff; color: #000;
-              page-break-inside: avoid; /* Не разрывать карточку между страницами */
-            }
-            .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2mm; }
-            .header img { max-height: 6mm; max-width: 18mm; object-fit: contain; }
-            .flag img { width: 8mm; height: 5mm; object-fit: cover; border: 1px solid #ccc; }
-            .model { font-size: 12pt; font-weight: 600; line-height: 1.1; margin-bottom: 2mm; word-wrap: break-word; }
-            .status { font-size: 10pt; margin-bottom: 0.5mm; }
-            .year { font-size: 10pt; margin-bottom: 2mm; }
-            .specs { font-size: 9pt; line-height: 1.2; }
-            .spec { margin-bottom: 0.5mm; }
-            .spec-key { font-weight: 600; }
-          </style>
-        </head>
-        <body>
-          <div class="grid">
-            ${cardsHtml}
-          </div>
-          <script>window.onload = () => { window.print(); }</script>
-        </body>
-      </html>
-    `;
-
-    const iframe = document.createElement('iframe');
-    iframe.style.position = 'absolute';
-    iframe.style.left = '-9999px';
-    iframe.style.width = '210mm'; // Ширина A4
-    iframe.style.height = '297mm'; // Высота A4
-    document.body.appendChild(iframe);
-
-    const doc = iframe.contentWindow?.document;
-    if (doc) {
-      doc.open();
-      doc.write(html);
-      doc.close();
-      setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        setTimeout(() => document.body.removeChild(iframe), 1000);
-      }, 500);
-    }
+    printCards(watchesToPrint, selectedPreset);
   };
 
   return (
     <div className="collection-container">
       <div className="collection-header">
-        <h2>Коллекция ({watches.length})</h2>
-        <button className="btn-primary" onClick={openAddModal}>+ Добавить часы</button>
+        <div>
+          <h2>Коллекция ({watches.length})</h2>
+          {query.trim() && (
+            <p className="collection-hint">
+              Найдено {filtered.length} из {watches.length}
+            </p>
+          )}
+        </div>
+        <div className="collection-header-actions">
+          <button onClick={() => handlePrint(watches)} disabled={watches.length === 0}>Печать всех</button>
+          <button className="btn-primary" onClick={openAddModal}>+ Добавить часы</button>
+        </div>
       </div>
 
-      {watches.length === 0 && <p className="empty-state">Пока ничего нет. Добавьте первые часы!</p>}
+      {watches.length > 0 && (
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Поиск по модели, бренду, году или характеристике…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
+
+      {isLoading && (
+        <div className="watches-grid" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="watch-item-card skeleton-card" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && watches.length === 0 && (
+        <EmptyState
+          icon="⌚"
+          title="Коллекция пуста"
+          description="Добавьте первые часы — они появятся здесь, а ещё их можно напечатать на карточках для шкатулки."
+          actionLabel="+ Добавить часы"
+          onAction={openAddModal}
+        />
+      )}
+
+      {!isLoading && watches.length > 0 && filtered.length === 0 && (
+        <EmptyState
+          icon="🔍"
+          title="Ничего не найдено"
+          description={`По запросу «${query.trim()}» совпадений нет.`}
+          actionLabel="Сбросить поиск"
+          onAction={() => setQuery("")}
+        />
+      )}
 
       <div className="watches-grid">
-        {watches.map((w) => (
-          <div key={w.id} className="watch-item-card">
+        {filtered.map((w, index) => (
+          <div key={w.id} className="watch-item-card" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
             <div className="watch-image-container">
               {w.photoUrl ? (
                 <img src={w.photoUrl} alt={w.model} />
@@ -218,7 +202,7 @@ export default function CollectionPage({ selectedPreset }: CollectionPageProps) 
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={closeModal}>✕</button>
             <WatchForm
-              onSaved={() => { closeModal(); loadWatches(); }}
+              onSaved={() => { closeModal(); loadWatches(); toast("Сохранено", "success"); }}
               initialWatch={editingWatch}
               onCancel={closeModal}
             />

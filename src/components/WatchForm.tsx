@@ -3,6 +3,7 @@ import { brands, countries } from "../lib/dictionaries";
 import { addWatch, updateWatch } from "../lib/db";
 import { Watch, Spec } from "../types";
 import ImageUploader from "./ImageUploader";
+import { useToast } from "./Toast";
 
 interface WatchFormProps {
   onSaved: () => void;
@@ -19,6 +20,7 @@ export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchForm
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [photoBase64, setPhotoBase64] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     if (initialWatch) {
@@ -56,7 +58,7 @@ export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchForm
     if (isSaving) return; // Защита от двойного клика
 
     if (brandIds.length === 0 || countryIds.length === 0 || !model.trim()) {
-      alert("Заполните бренд, страну и модель");
+      toast("Заполните бренд, страну и модель", "error");
       return;
     }
 
@@ -68,7 +70,7 @@ export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchForm
       else await addWatch(watchData);
       onSaved();
     } catch (err) {
-      alert("Ошибка при сохранении: " + err);
+      toast("Ошибка при сохранении: " + err, "error");
     } finally {
       setIsSaving(false);
     }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import WishlistForm from "../components/WishlistForm";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 import { getWishlist, deleteWishlistItem } from "../lib/db";
 import { WishlistItem } from "../types";
 import "./WishlistPage.css"; // <-- импорт стилей
@@ -8,6 +10,8 @@ export default function WishlistPage() {
     const [items, setItems] = useState<WishlistItem[]>([]);
     const [editingItem, setEditingItem] = useState<WishlistItem | undefined>(undefined);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const toast = useToast();
 
     const loadItems = async () => {
         try {
@@ -15,6 +19,9 @@ export default function WishlistPage() {
             setItems(data);
         } catch (err) {
             console.error("Ошибка при загрузке:", err);
+            toast("Не удалось загрузить вишлист", "error");
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -25,7 +32,8 @@ export default function WishlistPage() {
     const handleDelete = async (id: number) => {
         if (confirm("Удалить из вишлиста?")) {
             await deleteWishlistItem(id);
-            loadItems();
+            await loadItems();
+            toast("Удалено из вишлиста", "success");
         }
     };
 
@@ -51,11 +59,27 @@ export default function WishlistPage() {
                 <button className="btn-primary" onClick={openAddModal}>+ Добавить желание</button>
             </div>
 
-            {items.length === 0 && <p className="empty-state">Список пуст.</p>}
+            {isLoading && (
+                <div className="watches-grid" aria-hidden="true">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                        <div key={index} className="watch-item-card skeleton-card" />
+                    ))}
+                </div>
+            )}
+
+            {!isLoading && items.length === 0 && (
+                <EmptyState
+                    icon="🛒"
+                    title="Вишлист пуст"
+                    description="Сохраняйте часы, которые хотите купить: название, фото, где и за сколько."
+                    actionLabel="+ Добавить желание"
+                    onAction={openAddModal}
+                />
+            )}
 
             <div className="watches-grid">
-                {items.map((item) => (
-                    <div key={item.id} className="watch-item-card">
+                {items.map((item, index) => (
+                    <div key={item.id} className="watch-item-card" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
                         <div className="watch-image-container">
                             {item.photoUrl ? (
                                 <img src={item.photoUrl} alt={item.title} />
@@ -93,7 +117,7 @@ export default function WishlistPage() {
                     <div className="modal-content" onClick={(e) => e.stopPropagation()}>
                         <button className="modal-close" onClick={closeModal}>✕</button>
                         <WishlistForm
-                            onSaved={() => { closeModal(); loadItems(); }}
+                            onSaved={() => { closeModal(); loadItems(); toast("Сохранено", "success"); }}
                             initialItem={editingItem}
                             onCancel={closeModal}
                         />

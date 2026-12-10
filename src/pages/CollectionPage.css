@@ -10,6 +10,12 @@
     align-items: center;
 }
 
+.collection-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .collection-header h2 {
     font-family: var(--font-display);
     font-size: 24px;
@@ -35,6 +41,16 @@
     border-radius: 12px;
 }
 
+.collection-hint {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.search-input {
+    max-width: 440px;
+}
+
 .watches-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -49,6 +65,37 @@
     display: flex;
     flex-direction: column;
     transition: transform 0.2s, box-shadow 0.2s;
+    animation: card-in 0.32s ease both;
+}
+
+@keyframes card-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.skeleton-card {
+    height: 340px;
+    border: 1px solid var(--border-color);
+    background-image: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-surface-hover) 37%, var(--bg-surface) 63%);
+    background-size: 400% 100%;
+    animation: skeleton 1.4s ease infinite;
+}
+
+@keyframes skeleton {
+    from {
+        background-position: 100% 50%;
+    }
+
+    to {
+        background-position: 0 50%;
+    }
 }
 
 .watch-item-card:hover {
@@ -161,6 +208,29 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    animation: fade-in 0.18s ease both;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 .modal-content {
@@ -174,6 +244,7 @@
     overflow-y: auto;
     position: relative;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    animation: modal-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .modal-close {

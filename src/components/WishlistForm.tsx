@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { addWishlistItem, updateWishlistItem } from "../lib/db";
 import { WishlistItem, WishlistPrice } from "../types";
 import ImageUploader from "./ImageUploader";
+import { useToast } from "./Toast";
 
 export default function WishlistForm({ onSaved, initialItem, onCancel }: any) {
     const [title, setTitle] = useState("");
     const [prices, setPrices] = useState<WishlistPrice[]>([{ where: "", price: "" }]);
     const [comment, setComment] = useState("");
     const [photoBase64, setPhotoBase64] = useState("");
+    const toast = useToast();
 
     useEffect(() => {
         if (initialItem) {
@@ -33,7 +35,7 @@ export default function WishlistForm({ onSaved, initialItem, onCancel }: any) {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!title.trim()) return alert("Введите название");
+        if (!title.trim()) return toast("Введите название", "error");
 
         const itemData: WishlistItem = { title, prices, comment, photoUrl: photoBase64 };
         try {
@@ -41,7 +43,7 @@ export default function WishlistForm({ onSaved, initialItem, onCancel }: any) {
             else await addWishlistItem(itemData);
             onSaved();
         } catch (err) {
-            alert("Ошибка: " + err);
+            toast("Ошибка: " + err, "error");
         }
     };
 

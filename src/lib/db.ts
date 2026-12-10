@@ -1,70 +1,89 @@
 import Database from "@tauri-apps/plugin-sql";
-import { Watch, Spec, WishlistItem, CardPreset } from "../types";
+import { Watch, WishlistItem, CardPreset } from "../types";
 import * as XLSX from "xlsx";
 
 let db: Database | null = null;
 
-export async function getDb(): Promise<Database> {
-  if (!db) {
-    db = await Database.load("sqlite:cadran.db");
+async function tableColumns(database: Database, table: string): Promise<string[]> {
+  try {
+    const rows = await database.select<{ name: string }[]>(`SELECT name FROM pragma_table_info('${table}')`);
+    return rows.map((row) => row.name);
+  } catch {
+    const rows = await database.select<{ name: string }[]>(`PRAGMA table_info('${table}')`);
+    return rows.map((row) => row.name);
+  }
+}
 
-    // 1. Капитальная чистка старой структуры (если таблица была создана с brand_id NOT NULL)
-    try {
-      await db.execute(`
-        CREATE TABLE IF NOT EXISTS watches_new (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          brand_ids TEXT NOT NULL,
-          country_ids TEXT NOT NULL,
-          model TEXT NOT NULL,
-          status TEXT NOT NULL,
-          year TEXT,
-          photo_url TEXT,
-          created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        );
-      `);
-      // Пытаемся перенести старые данные
-      try {
-        await db.execute(`
-          INSERT INTO watches_new (id, brand_ids, country_ids, model, status, year, photo_url, created_at)
-          SELECT id, 
-                 COALESCE(brand_ids, json_array(brand_id)), 
-                 COALESCE(country_ids, json_array(country_id)), 
-                 model, status, year, photo_url, created_at 
-          FROM watches;
-        `);
-      } catch (e) {
-        // Если старых колонок нет (чистая установка), просто игнорируем
-      }
-      // Заменяем старую таблицу
-      await db.execute("DROP TABLE IF EXISTS watches;");
-      await db.execute("ALTER TABLE watches_new RENAME TO watches;");
-    } catch (e) {
-      console.log("Миграция таблицы watches пропущена");
-    }
+async function tableExists(database: Database, table: string): Promise<boolean> {
+  return (await tableColumns(database, table)).length > 0;
+}
 
-    // 2. Создаем остальные таблицы
-    await db.execute(`
-      CREATE TABLE IF NOT EXISTS specs (
+async function countRows(database: Database, table: string): Promise<number> {
+  const rows = await database.select<{ cnt: number }[]>(`SELECT COUNT(*) as cnt FROM ${table}`);
+  return rows[0]?.cnt ?? 0;
+}
+
+async function addColumnIfMissing(database: Database, table: string, column: string, definition: string) {
+  const columns = await tableColumns(database, table);
+  if (!columns.includes(column)) {
+    await database.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+// Прошлые версии на каждом запуске создавали watches_new и дропали watches.
+// Если миграция прервалась, данные могли остаться в осиротевшей таблице.
+async function recoverOrphanTable(database: Database) {
+  if (!(await tableExists(database, "watches_new"))) return;
+
+  const hasWatches = await tableExists(database, "watches");
+  if (!hasWatches || (await countRows(database, "watches")) === 0) {
+    if (hasWatches) await database.execute("DROP TABLE watches");
+    await database.execute("ALTER TABLE watches_new RENAME TO watches");
+  } else {
+    await database.execute("DROP TABLE watches_new");
+  }
+}
+
+async function ensureWatchesTable(database: Database) {
+  if (!(await tableExists(database, "watches"))) {
+    await database.execute(`
+      CREATE TABLE watches (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        watch_id INTEGER NOT NULL,
-        spec_key TEXT NOT NULL,
-        spec_value TEXT NOT NULL,
-        print_order INTEGER NOT NULL DEFAULT 0,
-        FOREIGN KEY (watch_id) REFERENCES watches(id) ON DELETE CASCADE
+        brand_ids TEXT NOT NULL DEFAULT '[]',
+        country_ids TEXT NOT NULL DEFAULT '[]',
+        model TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'original',
+        year TEXT,
+        photo_url TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    return;
+  }
 
-    await db.execute(`
-      CREATE TABLE IF NOT EXISTS presets (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        width_mm REAL NOT NULL,
-        height_mm REAL NOT NULL
-      );
-    `);
+  const columns = await tableColumns(database, "watches");
+  await addColumnIfMissing(database, "watches", "brand_ids", "TEXT");
+  await addColumnIfMissing(database, "watches", "country_ids", "TEXT");
+  await addColumnIfMissing(database, "watches", "photo_url", "TEXT");
+  await addColumnIfMissing(database, "watches", "created_at", "TEXT");
 
-    await db.execute(`
-      CREATE TABLE IF NOT EXISTS wishlist (
+  // Переносим данные из одиночных колонок старой схемы, ничего не удаляя.
+  if (columns.includes("brand_id")) {
+    await database.execute("UPDATE watches SET brand_ids = json_array(brand_id) WHERE brand_ids IS NULL AND brand_id IS NOT NULL");
+  }
+  if (columns.includes("country_id")) {
+    await database.execute("UPDATE watches SET country_ids = json_array(country_id) WHERE country_ids IS NULL AND country_id IS NOT NULL");
+  }
+
+  await database.execute("UPDATE watches SET brand_ids = '[]' WHERE brand_ids IS NULL OR brand_ids = ''");
+  await database.execute("UPDATE watches SET country_ids = '[]' WHERE country_ids IS NULL OR country_ids = ''");
+  await database.execute("UPDATE watches SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL");
+}
+
+async function ensureWishlistTable(database: Database) {
+  if (!(await tableExists(database, "wishlist"))) {
+    await database.execute(`
+      CREATE TABLE wishlist (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         prices_json TEXT NOT NULL DEFAULT '[]',
@@ -73,22 +92,64 @@ export async function getDb(): Promise<Database> {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    return;
+  }
 
-    // Миграция вишлиста (если старая структура)
-    try { await db.execute("ALTER TABLE wishlist ADD COLUMN prices_json TEXT;"); } catch (e) { }
-    try { await db.execute("ALTER TABLE wishlist ADD COLUMN comment TEXT;"); } catch (e) { }
-    try {
-      await db.execute(`
-        UPDATE wishlist 
-        SET prices_json = json_array(json_object('where', COALESCE(where_to_buy, ''), 'price', COALESCE(price, ''))) 
-        WHERE prices_json IS NULL AND (where_to_buy IS NOT NULL OR price IS NOT NULL);
-      `);
-    } catch (e) { }
+  const columns = await tableColumns(database, "wishlist");
+  await addColumnIfMissing(database, "wishlist", "prices_json", "TEXT");
+  await addColumnIfMissing(database, "wishlist", "comment", "TEXT");
+  await addColumnIfMissing(database, "wishlist", "photo_url", "TEXT");
+  await addColumnIfMissing(database, "wishlist", "created_at", "TEXT");
 
-    const presets = await db.select<{ cnt: number }[]>("SELECT COUNT(*) as cnt FROM presets");
-    if (presets[0].cnt === 0) {
-      await db.execute("INSERT INTO presets (name, width_mm, height_mm) VALUES (?, ?, ?)", ["Стандарт 45×90", 45, 90]);
-    }
+  // Старое поле "где купить / цена" превращаем в массив вариантов.
+  if (columns.includes("where_to_buy") || columns.includes("price")) {
+    const whereExpr = columns.includes("where_to_buy") ? "COALESCE(where_to_buy, '')" : "''";
+    const priceExpr = columns.includes("price") ? "COALESCE(price, '')" : "''";
+    await database.execute(
+      `UPDATE wishlist SET prices_json = json_array(json_object('where', ${whereExpr}, 'price', ${priceExpr})) WHERE prices_json IS NULL`
+    );
+  }
+
+  await database.execute("UPDATE wishlist SET prices_json = '[]' WHERE prices_json IS NULL OR prices_json = ''");
+  await database.execute("UPDATE wishlist SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL");
+}
+
+async function migrate(database: Database) {
+  await recoverOrphanTable(database);
+  await ensureWatchesTable(database);
+
+  await database.execute(`
+    CREATE TABLE IF NOT EXISTS specs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      watch_id INTEGER NOT NULL,
+      spec_key TEXT NOT NULL,
+      spec_value TEXT NOT NULL,
+      print_order INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (watch_id) REFERENCES watches(id) ON DELETE CASCADE
+    );
+  `);
+
+  await database.execute(`
+    CREATE TABLE IF NOT EXISTS presets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      width_mm REAL NOT NULL,
+      height_mm REAL NOT NULL
+    );
+  `);
+
+  await ensureWishlistTable(database);
+
+  const presets = await database.select<{ cnt: number }[]>("SELECT COUNT(*) as cnt FROM presets");
+  if (!presets[0] || presets[0].cnt === 0) {
+    await database.execute("INSERT INTO presets (name, width_mm, height_mm) VALUES (?, ?, ?)", ["Стандарт 45×90", 45, 90]);
+  }
+}
+
+export async function getDb(): Promise<Database> {
+  if (!db) {
+    db = await Database.load("sqlite:cadran.db");
+    await migrate(db);
   }
   return db;
 }
@@ -98,11 +159,11 @@ export async function getDb(): Promise<Database> {
 export async function getAllWatches(): Promise<Watch[]> {
   const db = await getDb();
   const rows = await db.select<any[]>(`
-    SELECT w.*, 
-           (SELECT json_group_array(json_object('id', id, 'key', spec_key, 'value', spec_value, 'printOrder', print_order)) 
+    SELECT w.id, w.brand_ids, w.country_ids, w.model, w.status, w.year, w.photo_url,
+           (SELECT json_group_array(json_object('id', id, 'key', spec_key, 'value', spec_value, 'printOrder', print_order))
             FROM specs WHERE watch_id = w.id) as specs_json
     FROM watches w
-    ORDER BY w.created_at DESC
+    ORDER BY w.created_at DESC, w.id DESC
   `);
 
   return rows.map((row) => ({
@@ -157,6 +218,7 @@ export async function updateWatch(id: number, watch: Watch): Promise<void> {
 
 export async function deleteWatch(id: number): Promise<void> {
   const db = await getDb();
+  await db.execute("DELETE FROM specs WHERE watch_id = ?", [id]);
   await db.execute("DELETE FROM watches WHERE id = ?", [id]);
 }
 

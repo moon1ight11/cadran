@@ -38,3 +38,5 @@ desktop.ini
 
 # === Логи ===
 *.log
+# === Иконки (промежуточный рендер) ===
+src-tauri/icons/source-1024.png

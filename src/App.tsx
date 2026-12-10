@@ -2,6 +2,7 @@ import { useState } from "react";
 import CollectionPage from "./pages/CollectionPage";
 import WishlistPage from "./pages/WishlistPage";
 import SettingsPage from "./pages/SettingsPage";
+import { ToastProvider } from "./components/Toast";
 import { CardPreset } from "./types";
 import "./App.css";
 
@@ -11,35 +12,40 @@ function App() {
   const [selectedPreset, setSelectedPreset] = useState<CardPreset | null>(null);
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Cadran</h1>
+    <ToastProvider>
+      <div className="app">
+        <header className="app-header">
+          <div className="app-brand">
+            <img src="/logo.svg" alt="" className="app-logo" />
+            <h1>Cadran</h1>
+          </div>
 
-        <nav className="tabs">
-          <button className={tab === "collection" ? "active" : ""} onClick={() => setTab("collection")}>
-            Коллекция
-          </button>
-          <button className={tab === "wishlist" ? "active" : ""} onClick={() => setTab("wishlist")}>
-            Вишлист
-          </button>
-          <button className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}>
-            Настройки
-          </button>
-        </nav>
-      </header>
+          <nav className="tabs">
+            <button className={tab === "collection" ? "active" : ""} onClick={() => setTab("collection")}>
+              Коллекция
+            </button>
+            <button className={tab === "wishlist" ? "active" : ""} onClick={() => setTab("wishlist")}>
+              Вишлист
+            </button>
+            <button className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}>
+              Настройки
+            </button>
+          </nav>
+        </header>
 
-      <main className="app-main" key={refreshKey}>
-        {tab === "collection" && <CollectionPage selectedPreset={selectedPreset} />}
-        {tab === "wishlist" && <WishlistPage />}
-        {tab === "settings" && (
-          <SettingsPage
-            selectedPreset={selectedPreset}
-            onSelectPreset={setSelectedPreset}
-            onDataRestored={() => setRefreshKey((k) => k + 1)}
-          />
-        )}
-      </main>
-    </div>
+        <main className="app-main" key={refreshKey}>
+          {tab === "collection" && <CollectionPage selectedPreset={selectedPreset} />}
+          {tab === "wishlist" && <WishlistPage />}
+          {tab === "settings" && (
+            <SettingsPage
+              selectedPreset={selectedPreset}
+              onSelectPreset={setSelectedPreset}
+              onDataRestored={() => setRefreshKey((k) => k + 1)}
+            />
+          )}
+        </main>
+      </div>
+    </ToastProvider>
   );
 }
 
