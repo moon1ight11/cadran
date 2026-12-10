@@ -1,5 +1,10 @@
 [
     {
+        "id": "noname",
+        "name": "No Name",
+        "svg": "noname.svg"
+    },
+    {
         "id": "casio",
         "name": "Casio",
         "svg": "casio.svg"
@@ -53,5 +58,25 @@
         "id": "vostok",
         "name": "Восток",
         "svg": "vostok.svg"
+    },
+    {
+        "id": "deagostini",
+        "name": "ДеАгостини",
+        "svg": "deagostini.svg"
+    },
+    {
+        "id": "qq",
+        "name": "Q&Q",
+        "svg": "qq.svg"
+    },
+    {
+        "id": "vector",
+        "name": "Vector",
+        "svg": "vector.svg"
+    },
+    {
+        "id": "huawei",
+        "name": "Huawei",
+        "svg": "huawei.svg"
     }
 ]
