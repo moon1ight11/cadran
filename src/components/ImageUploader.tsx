@@ -23,7 +23,6 @@ export default function ImageUploader({ value, onChange, aspect = 1 }: ImageUplo
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        // Сбрасываем input, иначе повторный выбор того же файла не вызовет onChange
         e.target.value = "";
         if (file) {
             setIsLoading(true);

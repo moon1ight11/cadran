@@ -26,8 +26,6 @@ async function addColumnIfMissing(database: Database, table: string, column: str
     }
 }
 
-// Прошлые версии на каждом запуске создавали watches_new и дропали watches.
-// Если миграция прерывалась, данные могли остаться в осиротевшей таблице.
 async function recoverOrphanTable(database: Database) {
     if (!(await tableExists(database, "watches_new"))) return;
 
@@ -63,7 +61,6 @@ async function ensureWatchesTable(database: Database) {
     await addColumnIfMissing(database, "watches", "photo_url", "TEXT");
     await addColumnIfMissing(database, "watches", "created_at", "TEXT");
 
-    // Переносим данные из одиночных колонок старой схемы, ничего не удаляя.
     if (columns.includes("brand_id")) {
         await database.execute("UPDATE watches SET brand_ids = json_array(brand_id) WHERE brand_ids IS NULL AND brand_id IS NOT NULL");
     }
@@ -97,7 +94,6 @@ async function ensureWishlistTable(database: Database) {
     await addColumnIfMissing(database, "wishlist", "photo_url", "TEXT");
     await addColumnIfMissing(database, "wishlist", "created_at", "TEXT");
 
-    // Старые поля "где купить" и "цена" превращаем в массив вариантов.
     if (columns.includes("where_to_buy") || columns.includes("price")) {
         const whereExpr = columns.includes("where_to_buy") ? "COALESCE(where_to_buy, '')" : "''";
         const priceExpr = columns.includes("price") ? "COALESCE(price, '')" : "''";

@@ -32,40 +32,40 @@ const FONT_FACES = `
 `;
 
 function escapeHtml(value: string | number | null | undefined): string {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function renderCard(watch: Watch, cardWidthMm: number, cardHeightMm: number): string {
-    const base = Math.max(6, cardWidthMm * 0.2);
+  const base = Math.max(6, cardWidthMm * 0.2);
 
-    const logos = watch.brandIds
-        .map((id) => getBrandById(id))
-        .map((brand) => ({ brand, url: brandLogoUrl(brand) }))
-        .filter((item) => item.url)
-        .map(({ brand, url }) => `<img src="${url}" alt="${escapeHtml(brand!.name)}" />`)
-        .join("");
+  const logos = watch.brandIds
+    .map((id) => getBrandById(id))
+    .map((brand) => ({ brand, url: brandLogoUrl(brand) }))
+    .filter((item) => item.url)
+    .map(({ brand, url }) => `<img src="${url}" alt="${escapeHtml(brand!.name)}" />`)
+    .join("");
 
-    const flags = watch.countryIds
-        .map((id) => getCountryById(id))
-        .map((country) => ({ country, url: countryFlagUrl(country) }))
-        .filter((item) => item.url)
-        .map(({ country, url }) => `<img src="${url}" alt="${escapeHtml(country!.name)}" class="flag-img" />`)
-        .join("");
+  const flags = watch.countryIds
+    .map((id) => getCountryById(id))
+    .map((country) => ({ country, url: countryFlagUrl(country) }))
+    .filter((item) => item.url)
+    .map(({ country, url }) => `<img src="${url}" alt="${escapeHtml(country!.name)}" class="flag-img" />`)
+    .join("");
 
-    const specs = watch.specs
-        .filter((spec) => spec.key.trim() || spec.value.trim())
-        .map(
-            (spec) =>
-                `<div class="spec"><span class="spec-key">${escapeHtml(spec.key)}:</span> ${escapeHtml(spec.value)}</div>`
-        )
-        .join("");
+  const specs = watch.specs
+    .filter((spec) => spec.key.trim() || spec.value.trim())
+    .map(
+      (spec) =>
+        `<div class="spec"><span class="spec-key">${escapeHtml(spec.key)}:</span> ${escapeHtml(spec.value)}</div>`
+    )
+    .join("");
 
-    return `
+  return `
         <div class="card" style="width: ${cardWidthMm}mm; height: ${cardHeightMm}mm; font-size: ${base.toFixed(2)}pt;">
             <div class="header">
                 <div class="brand">${logos}</div>
@@ -80,26 +80,26 @@ function renderCard(watch: Watch, cardWidthMm: number, cardHeightMm: number): st
 }
 
 export function buildPrintHtml(watches: Watch[], preset: CardPreset, settings: PrintSettings): string {
-    const { widthMm, heightMm } = preset;
-    const { gapMm } = settings;
-    const layout = layoutFor(settings.perSheet, widthMm, heightMm, gapMm);
+  const { widthMm, heightMm } = preset;
+  const { gapMm } = settings;
+  const layout = layoutFor(settings.perSheet, widthMm, heightMm, gapMm);
 
-    const sheets: Watch[][] = [];
-    for (let i = 0; i < watches.length; i += layout.perSheet) {
-        sheets.push(watches.slice(i, i + layout.perSheet));
-    }
+  const sheets: Watch[][] = [];
+  for (let i = 0; i < watches.length; i += layout.perSheet) {
+    sheets.push(watches.slice(i, i + layout.perSheet));
+  }
 
-    const sheetsHtml = sheets
-        .map(
-            (pageWatches) => `
+  const sheetsHtml = sheets
+    .map(
+      (pageWatches) => `
             <div class="sheet" style="gap: ${gapMm}mm; grid-template-columns: repeat(${layout.columns}, ${widthMm}mm);">
                 ${pageWatches.map((watch) => renderCard(watch, widthMm, heightMm)).join("")}
             </div>
         `
-        )
-        .join("");
+    )
+    .join("");
 
-    return `
+  return `
       <!DOCTYPE html>
       <html>
         <head>

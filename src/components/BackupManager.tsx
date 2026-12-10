@@ -55,11 +55,11 @@ export default function BackupManager({ onRestored }: BackupManagerProps) {
     return (
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <button onClick={handleExport} style={{ padding: "6px 12px", cursor: "pointer" }}>
-                📥 Скачать бэкап
+                Скачать бэкап
             </button>
 
             <button onClick={() => fileInputRef.current?.click()} style={{ padding: "6px 12px", cursor: "pointer" }}>
-                📤 Загрузить бэкап
+                Загрузить бэкап
             </button>
 
             <input

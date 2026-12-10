@@ -43,9 +43,6 @@ export function isNewerVersion(latest: string, current: string): boolean {
     return compareVersions(latest, current) > 0;
 }
 
-/**
- * Возвращает null, если релизов нет или репозиторий ещё закрыт (GitHub отдаёт 404 в обоих случаях).
- */
 export async function fetchLatestRelease(): Promise<ReleaseInfo | null> {
     let response;
     try {

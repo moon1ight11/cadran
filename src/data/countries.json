@@ -1,12 +1,52 @@
 [
-    { "id": "jp", "name": "Япония", "svg": "jp.svg" },
-    { "id": "ch", "name": "Швейцария", "svg": "ch.svg" },
-    { "id": "ru", "name": "Россия", "svg": "ru.svg" },
-    { "id": "ussr", "name": "СССР", "svg": "su.svg" },
-    { "id": "de", "name": "Германия", "svg": "de.svg" },
-    { "id": "fr", "name": "Франция", "svg": "fr.svg" },
-    { "id": "us", "name": "США", "svg": "us.svg" },
-    { "id": "gb", "name": "Великобритания", "svg": "gb.svg" },
-    { "id": "cn", "name": "Китай", "svg": "cn.svg" },
-    { "id": "hk", "name": "Гонконг", "svg": "hk.svg" }
+    {
+        "id": "jp",
+        "name": "Япония",
+        "svg": "jp.svg"
+    },
+    {
+        "id": "ch",
+        "name": "Швейцария",
+        "svg": "ch.svg"
+    },
+    {
+        "id": "ru",
+        "name": "Россия",
+        "svg": "ru.svg"
+    },
+    {
+        "id": "ussr",
+        "name": "СССР",
+        "svg": "su.svg"
+    },
+    {
+        "id": "de",
+        "name": "Германия",
+        "svg": "de.svg"
+    },
+    {
+        "id": "fr",
+        "name": "Франция",
+        "svg": "fr.svg"
+    },
+    {
+        "id": "us",
+        "name": "США",
+        "svg": "us.svg"
+    },
+    {
+        "id": "gb",
+        "name": "Великобритания",
+        "svg": "gb.svg"
+    },
+    {
+        "id": "cn",
+        "name": "Китай",
+        "svg": "cn.svg"
+    },
+    {
+        "id": "hk",
+        "name": "Гонконг",
+        "svg": "hk.svg"
+    }
 ]

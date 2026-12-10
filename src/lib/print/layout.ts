@@ -1,4 +1,3 @@
-// Размер листа A4 в миллиметрах и поля печати
 export const PAGE = { width: 210, height: 297, margin: 8 } as const;
 
 export interface SheetLayout {
@@ -7,7 +6,6 @@ export interface SheetLayout {
     perSheet: number;
 }
 
-// Столбцов подбираем по пропорциям карточки, но не больше, чем влезает в лист
 export function layoutFor(perSheet: number, cardWidthMm: number, cardHeightMm: number, gapMm: number): SheetLayout {
     const usableWidth = PAGE.width - PAGE.margin * 2;
     const usableHeight = PAGE.height - PAGE.margin * 2;
@@ -22,7 +20,6 @@ export function layoutFor(perSheet: number, cardWidthMm: number, cardHeightMm: n
         if (rows > maxRows) continue;
 
         const waste = columns * rows - perSheet;
-        // Минимум пустых мест, при равенстве — меньше колонок (карточки вертикальные)
         if (!best || waste < best.columns * best.rows - perSheet) {
             best = { columns, rows };
         }

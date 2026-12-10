@@ -1,8 +1,5 @@
 # Changelog
 
-Все заметные изменения в проекте. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/),
-версии — [Semantic Versioning](https://semver.org/lang/ru/).
-
 ## [Unreleased]
 
 ### Изменено

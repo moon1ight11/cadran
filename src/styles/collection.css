@@ -64,7 +64,6 @@
     }
 }
 
-/* Скелетон: мягкая пульсация вместо бегущего градиента */
 .skeleton-card {
     height: 330px;
     border-style: dashed;
@@ -127,7 +126,6 @@
     color: var(--text-muted);
 }
 
-/* Список характеристик: теперь это кнопка «раскрыть ещё» */
 .watch-specs {
     display: flex;
     flex: 1;

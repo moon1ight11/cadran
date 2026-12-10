@@ -9,8 +9,8 @@
 
 ```bash
 npm install
-npm run build                                           # tsc + vite
-cargo check --manifest-path src-tauri/Cargo.toml        # Rust-часть
+npm run build                                          
+cargo check --manifest-path src-tauri/Cargo.toml       
 ```
 
 Те же проверки дублирует `.github/workflows/ci.yml` на каждый push в `master`.
@@ -24,7 +24,7 @@ cargo check --manifest-path src-tauri/Cargo.toml        # Rust-часть
 | `src-tauri/tauri.conf.json` | `"version"` |
 
 ```bash
-npm version 0.3.0 --no-git-tag-version   # обновит package.json и package-lock.json
+npm version 0.3.0 --no-git-tag-version
 ```
 
 Затем вручную поправьте `src-tauri/Cargo.toml` и `src-tauri/tauri.conf.json`

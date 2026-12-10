@@ -17,7 +17,6 @@ export default function PresetManager({ selectedPreset, onSelect }: PresetManage
     const loadPresets = async () => {
         const data = await getPresets();
         setPresets(data);
-        // Если ничего не выбрано, выбираем первый по умолчанию
         if (!selectedPreset && data.length > 0) {
             onSelect(data[0]);
         }
@@ -29,7 +28,6 @@ export default function PresetManager({ selectedPreset, onSelect }: PresetManage
         if (confirm("Удалить этот размер?")) {
             await deletePreset(selectedPreset.id);
             await loadPresets();
-            // Сбрасываем выбор на первый доступный
             const remaining = await getPresets();
             if (remaining.length > 0) onSelect(remaining[0]);
         }

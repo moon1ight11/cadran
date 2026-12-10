@@ -24,7 +24,6 @@ export function getCountryById(id: string): Country | undefined {
     return countries.find((c) => c.id === id);
 }
 
-// Картинки лежат в public/, поэтому пути абсолютные — работают и в dev, и в собранном приложении
 export function brandLogoUrl(brand: Brand | undefined): string | undefined {
     return brand?.svg ? `/brands/${brand.svg}` : undefined;
 }

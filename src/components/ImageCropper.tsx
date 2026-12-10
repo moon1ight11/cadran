@@ -60,7 +60,6 @@ export default function ImageCropper({ image, onCropComplete, onCancel, aspect }
     );
 }
 
-// Больше этого размера фото не нужно: оно раздувает БД и замедляет карточки
 const MAX_PHOTO_SIDE = 1600;
 
 interface CropArea {
@@ -80,7 +79,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 async function getCroppedImg(imageSrc: string, pixelCrop: CropArea): Promise<string> {
-    // data:-URL грузим через <img>, а не fetch: так одинаково работает в браузере и в Tauri-вебвью
     const image = await loadImage(imageSrc);
 
     const sx = Math.max(0, Math.round(pixelCrop.x));
@@ -102,7 +100,6 @@ async function getCroppedImg(imageSrc: string, pixelCrop: CropArea): Promise<str
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    // Белая подложка: печатная карточка светлая, а PNG может быть с прозрачностью
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);

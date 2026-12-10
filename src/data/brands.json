@@ -1,13 +1,57 @@
 [
-    { "id": "casio", "name": "Casio", "svg": "casio.svg" },
-    { "id": "swatch", "name": "Swatch", "svg": "swatch.svg" },
-    { "id": "rolex", "name": "Rolex", "svg": "rolex.svg" },
-    { "id": "seiko", "name": "Seiko", "svg": "seiko.svg" },
-    { "id": "citizen", "name": "Citizen", "svg": "citizen.svg" },
-    { "id": "orient", "name": "Orient", "svg": "orient.svg" },
-    { "id": "tissot", "name": "Tissot", "svg": "tissot.svg" },
-    { "id": "omega", "name": "Omega", "svg": "omega.svg" },
-    { "id": "molnia", "name": "Молния", "svg": "molnia.svg" },
-    { "id": "raketa", "name": "Ракета", "svg": "raketa.svg" },
-    { "id": "vostok", "name": "Восток", "svg": "vostok.svg" }
+    {
+        "id": "casio",
+        "name": "Casio",
+        "svg": "casio.svg"
+    },
+    {
+        "id": "swatch",
+        "name": "Swatch",
+        "svg": "swatch.svg"
+    },
+    {
+        "id": "rolex",
+        "name": "Rolex",
+        "svg": "rolex.svg"
+    },
+    {
+        "id": "seiko",
+        "name": "Seiko",
+        "svg": "seiko.svg"
+    },
+    {
+        "id": "citizen",
+        "name": "Citizen",
+        "svg": "citizen.svg"
+    },
+    {
+        "id": "orient",
+        "name": "Orient",
+        "svg": "orient.svg"
+    },
+    {
+        "id": "tissot",
+        "name": "Tissot",
+        "svg": "tissot.svg"
+    },
+    {
+        "id": "omega",
+        "name": "Omega",
+        "svg": "omega.svg"
+    },
+    {
+        "id": "molnia",
+        "name": "Молния",
+        "svg": "molnia.svg"
+    },
+    {
+        "id": "raketa",
+        "name": "Ракета",
+        "svg": "raketa.svg"
+    },
+    {
+        "id": "vostok",
+        "name": "Восток",
+        "svg": "vostok.svg"
+    }
 ]

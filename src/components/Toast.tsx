@@ -10,7 +10,7 @@ interface ToastItem {
 
 type ShowToast = (message: string, kind?: ToastKind) => void;
 
-const ToastContext = createContext<ShowToast>(() => {});
+const ToastContext = createContext<ShowToast>(() => { });
 
 export function useToast(): ShowToast {
     return useContext(ToastContext);

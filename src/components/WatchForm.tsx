@@ -55,7 +55,7 @@ export default function WatchForm({ onSaved, initialWatch, onCancel }: WatchForm
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSaving) return; // Защита от двойного клика
+    if (isSaving) return;
 
     if (brandIds.length === 0 || countryIds.length === 0 || !model.trim()) {
       toast("Заполните бренд, страну и модель", "error");

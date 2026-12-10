@@ -1,6 +1,5 @@
 export interface Watch {
     id?: number;
-    // Изменяем на массивы для поддержки коллабораций
     brandIds: string[];
     countryIds: string[];
     model: string;
@@ -24,8 +23,8 @@ export interface WishlistPrice {
 export interface WishlistItem {
     id?: number;
     title: string;
-    prices: WishlistPrice[]; // Было whereToBuy и price, стало массивом
-    comment: string;         // Новое поле
+    prices: WishlistPrice[];
+    comment: string;
     photoUrl: string;
 }
 
